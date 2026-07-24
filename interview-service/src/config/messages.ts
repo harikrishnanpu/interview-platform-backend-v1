@@ -1,0 +1,9 @@
+export const MESSAGES = {
+	ok: "ok",
+	interviewScheduled: "interview scheduled",
+	validationFailed: "validation failed",
+	somethingWentWrong: "something went wrong",
+	unauthorized: "unauthorized",
+	forbidden: "forbidden",
+	invalidToken: "invalid or expired token",
+} as const;

@@ -1,0 +1,76 @@
+services:
+  mongo:
+    image: mongo:8
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: interview_platform
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d interview_platform"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  auth-service:
+    build: ./auth-service
+    ports:
+      - "4000:4000"
+    environment:
+      PORT: 4000
+      MONGO_URI: mongodb://mongo:27017/interview_auth
+      JWT_SECRET: interview_platform_dev_secret
+      JWT_EXPIRES_IN: 7d
+      COOKIE_NAME: token
+      COOKIE_MAX_AGE_MS: 604800000
+      COOKIE_HTTP_ONLY: "true"
+      COOKIE_SECURE: "false"
+      COOKIE_SAME_SITE: lax
+      COOKIE_PATH: /
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  interview-service:
+    build: ./interview-service
+    ports:
+      - "4001:4001"
+    environment:
+      PORT: 4001
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/interview_platform
+      JWT_SECRET: interview_platform_dev_secret
+      COOKIE_NAME: token
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: 8080
+      AUTH_SERVICE_URL: http://auth-service:4000
+      INTERVIEW_SERVICE_URL: http://interview-service:4001
+    depends_on:
+      - auth-service
+      - interview-service
+
+volumes:
+  mongo_data:
+  postgres_data:

@@ -1,0 +1,15 @@
+{
+	"scripts": {
+		"dev:auth": "npm run dev --prefix auth-service",
+		"dev:interview": "npm run dev --prefix interview-service",
+		"dev:gateway": "npm run dev --prefix api-gateway",
+		"docker:up": "docker compose up --build",
+		"docker:down": "docker compose down",
+		"build": "biome check --write .",
+		"start:all": "npm run dev:auth & npm run dev:interview & npm run dev:gateway"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.5.0",
+		"lefthook": "^2.1.9"
+	}
+}
