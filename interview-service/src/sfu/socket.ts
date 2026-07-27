@@ -150,10 +150,16 @@ export function attachSocket(httpServer: HttpServer) {
 						return;
 					}
 
+					const roomId = currentRoomId;
+					if (!roomId) {
+						callback?.({ error: "produce failed" });
+						return;
+					}
+
 					const producer = await transport.produce({ kind, rtpParameters });
 					peer.producers.set(producer.id, producer);
 
-					socket.to(currentRoomId!).emit("new-producer", {
+					socket.to(roomId).emit("new-producer", {
 						producerId: producer.id,
 						peerId: user.id,
 						kind,

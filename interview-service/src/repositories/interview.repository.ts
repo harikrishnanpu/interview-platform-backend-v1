@@ -9,7 +9,7 @@ function dayRange(date: Date) {
 	return { start, end };
 }
 
-function toInterview(row: any): InterviewRecord {
+function toInterview(row: InterviewRecord): InterviewRecord {
 	return {
 		id: row.id,
 		title: row.title,
@@ -29,7 +29,7 @@ function toInterview(row: any): InterviewRecord {
 	};
 }
 
-function toFeedback(row: any): FeedbackRecord {
+function toFeedback(row: FeedbackRecord): FeedbackRecord {
 	return {
 		id: row.id,
 		interviewId: row.interviewId,
