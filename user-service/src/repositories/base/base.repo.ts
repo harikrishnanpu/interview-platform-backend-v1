@@ -1,4 +1,3 @@
-
-
-
-export interface 
+export interface BaseRepo {
+	// pending
+}

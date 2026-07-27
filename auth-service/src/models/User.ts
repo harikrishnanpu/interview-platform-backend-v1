@@ -1,5 +1,4 @@
 import mongoose from "mongoose";
-import type { Role } from "../types/user.js";
 
 const userSchema = new mongoose.Schema(
 	{

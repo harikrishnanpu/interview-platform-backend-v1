@@ -1,5 +1,5 @@
+import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
-import crypto from "crypto";
 import { MESSAGES } from "../config/messages.js";
 import { userRepository } from "../repositories/user.repository.js";
 import type { Role, SafeUser } from "../types/user.js";
