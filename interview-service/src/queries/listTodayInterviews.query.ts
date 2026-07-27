@@ -1,6 +1,5 @@
 import { interviewRepository } from "../repositories/interview.repository.js";
 
-/** QUERY — interviews for a calendar day (server local day). Pending: timezone support. */
 export async function handleListTodayInterviews(input: {
 	role: "admin" | "interviewer";
 	userId: string;
@@ -8,10 +7,12 @@ export async function handleListTodayInterviews(input: {
 }) {
 	const day = input.date ? new Date(input.date) : new Date();
 
-	const interviews =
-		input.role === "admin"
-			? await interviewRepository.findForDate(day)
-			: await interviewRepository.findForInterviewerOnDate(input.userId, day);
+	// Admin: calendar day. Interviewer: all assigned interviews (easier to join rooms).
+	if (input.role === "admin") {
+		const interviews = await interviewRepository.findForDate(day);
+		return { interviews, date: day.toISOString().slice(0, 10) };
+	}
 
+	const interviews = await interviewRepository.findForInterviewer(input.userId);
 	return { interviews, date: day.toISOString().slice(0, 10) };
 }

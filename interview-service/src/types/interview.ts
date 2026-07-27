@@ -11,6 +11,7 @@ export type InterviewRecord = {
 	id: string;
 	title: string;
 	scheduledAt: Date;
+	timezone: string;
 	candidateId: string;
 	candidateName: string;
 	candidateEmail: string;
@@ -22,4 +23,14 @@ export type InterviewRecord = {
 	notes: string | null;
 	createdAt: Date;
 	updatedAt: Date;
+};
+
+export type FeedbackRecord = {
+	id: string;
+	interviewId: string;
+	interviewerId: string;
+	candidateId: string;
+	rating: number;
+	comment: string | null;
+	createdAt: Date;
 };

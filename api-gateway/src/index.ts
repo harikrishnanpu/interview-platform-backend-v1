@@ -1,4 +1,5 @@
 import "dotenv/config";
+import http from "node:http";
 import cors from "cors";
 import express from "express";
 import { createProxyMiddleware } from "http-proxy-middleware";
@@ -18,21 +19,9 @@ app.use(
 );
 
 app.get("/health", (_req, res) => {
-	res.json({
-		success: true,
-		message: "ok",
-		data: {
-			gateway: "up",
-			authService: authServiceUrl,
-			interviewService: interviewServiceUrl,
-		},
-	});
+	res.json({ success: true, message: "ok" });
 });
 
-/**
- * Express strips the mount path before the proxy sees it.
- * So /auth/me arrives as /me — we put /auth back on.
- */
 app.use(
 	"/auth",
 	createProxyMiddleware({
@@ -51,6 +40,14 @@ app.use(
 	}),
 );
 
+const socketProxy = createProxyMiddleware({
+	target: interviewServiceUrl,
+	changeOrigin: true,
+	ws: true,
+});
+
+app.use("/socket.io", socketProxy);
+
 app.use((_req, res) => {
 	res.status(404).json({
 		success: false,
@@ -58,8 +55,9 @@ app.use((_req, res) => {
 	});
 });
 
-app.listen(port, () => {
-	console.log(`api-gateway running on http://localhost:${port}`);
-	console.log(`  /auth       → ${authServiceUrl}`);
-	console.log(`  /interviews → ${interviewServiceUrl}`);
+const server = http.createServer(app);
+server.on("upgrade", socketProxy.upgrade);
+
+server.listen(port, () => {
+	console.log(`gateway running on http://localhost:${port}`);
 });

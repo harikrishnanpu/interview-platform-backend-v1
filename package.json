@@ -11,5 +11,8 @@
 	"devDependencies": {
 		"@biomejs/biome": "2.5.0",
 		"lefthook": "^2.1.9"
+	},
+	"dependencies": {
+		"@tsconfig/recommended": "^1.0.13"
 	}
 }

@@ -1,13 +1,9 @@
 import { interviewRepository } from "../repositories/interview.repository.js";
 
-/**
- * COMMAND (write)
- * Pending: later resolve candidate/interviewer via service-to-service call.
- * For now the admin UI sends name/email with the ids.
- */
 export type ScheduleInterviewCommand = {
 	title: string;
 	scheduledAt: string;
+	timezone: string;
 	candidateId: string;
 	candidateName: string;
 	candidateEmail: string;
@@ -24,6 +20,7 @@ export async function handleScheduleInterview(
 	const interview = await interviewRepository.create({
 		title: command.title,
 		scheduledAt: new Date(command.scheduledAt),
+		timezone: command.timezone,
 		candidateId: command.candidateId,
 		candidateName: command.candidateName,
 		candidateEmail: command.candidateEmail,

@@ -3,11 +3,13 @@ import { ROUTES } from "../config/routes.js";
 import { interviewController } from "../controllers/interview.controller.js";
 import { authMiddleware, requireRole } from "../middlewares/auth.middleware.js";
 import { validate } from "../middlewares/validate.middleware.js";
-import { scheduleInterviewSchema } from "../validations/interview.validation.js";
+import {
+	endInterviewSchema,
+	scheduleInterviewSchema,
+} from "../validations/interview.validation.js";
 
 const router = Router();
 
-// Specific paths first
 router.get(
 	ROUTES.interviews.today,
 	authMiddleware,
@@ -35,6 +37,21 @@ router.get(
 	authMiddleware,
 	requireRole("admin"),
 	interviewController.listAll,
+);
+
+router.post(
+	ROUTES.interviews.end,
+	authMiddleware,
+	requireRole("interviewer"),
+	validate(endInterviewSchema),
+	interviewController.end,
+);
+
+router.get(
+	ROUTES.interviews.feedback,
+	authMiddleware,
+	requireRole("user", "admin", "interviewer"),
+	interviewController.feedback,
 );
 
 export default router;

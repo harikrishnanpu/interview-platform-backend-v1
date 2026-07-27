@@ -1,5 +1,5 @@
 import { prisma } from "../db.js";
-import type { InterviewRecord } from "../types/interview.js";
+import type { FeedbackRecord, InterviewRecord } from "../types/interview.js";
 
 function dayRange(date: Date) {
 	const start = new Date(date);
@@ -9,29 +9,43 @@ function dayRange(date: Date) {
 	return { start, end };
 }
 
-function toRecord(row: {
-	id: string;
-	title: string;
-	scheduledAt: Date;
-	candidateId: string;
-	candidateName: string;
-	candidateEmail: string;
-	interviewerId: string;
-	interviewerName: string;
-	interviewerEmail: string;
-	createdByAdminId: string;
-	status: "scheduled" | "completed" | "cancelled";
-	notes: string | null;
-	createdAt: Date;
-	updatedAt: Date;
-}): InterviewRecord {
-	return row;
+function toInterview(row: any): InterviewRecord {
+	return {
+		id: row.id,
+		title: row.title,
+		scheduledAt: row.scheduledAt,
+		timezone: row.timezone,
+		candidateId: row.candidateId,
+		candidateName: row.candidateName,
+		candidateEmail: row.candidateEmail,
+		interviewerId: row.interviewerId,
+		interviewerName: row.interviewerName,
+		interviewerEmail: row.interviewerEmail,
+		createdByAdminId: row.createdByAdminId,
+		status: row.status,
+		notes: row.notes,
+		createdAt: row.createdAt,
+		updatedAt: row.updatedAt,
+	};
+}
+
+function toFeedback(row: any): FeedbackRecord {
+	return {
+		id: row.id,
+		interviewId: row.interviewId,
+		interviewerId: row.interviewerId,
+		candidateId: row.candidateId,
+		rating: row.rating,
+		comment: row.comment,
+		createdAt: row.createdAt,
+	};
 }
 
 export const interviewRepository = {
 	async create(data: {
 		title: string;
 		scheduledAt: Date;
+		timezone: string;
 		candidateId: string;
 		candidateName: string;
 		candidateEmail: string;
@@ -42,14 +56,19 @@ export const interviewRepository = {
 		notes?: string;
 	}) {
 		const row = await prisma.interview.create({ data });
-		return toRecord(row);
+		return toInterview(row);
+	},
+
+	async findById(id: string) {
+		const row = await prisma.interview.findUnique({ where: { id } });
+		return row ? toInterview(row) : null;
 	},
 
 	async findAll() {
 		const rows = await prisma.interview.findMany({
 			orderBy: { scheduledAt: "asc" },
 		});
-		return rows.map(toRecord);
+		return rows.map(toInterview);
 	},
 
 	async findForDate(date: Date) {
@@ -58,7 +77,7 @@ export const interviewRepository = {
 			where: { scheduledAt: { gte: start, lte: end } },
 			orderBy: { scheduledAt: "asc" },
 		});
-		return rows.map(toRecord);
+		return rows.map(toInterview);
 	},
 
 	async findForInterviewerOnDate(interviewerId: string, date: Date) {
@@ -70,7 +89,15 @@ export const interviewRepository = {
 			},
 			orderBy: { scheduledAt: "asc" },
 		});
-		return rows.map(toRecord);
+		return rows.map(toInterview);
+	},
+
+	async findForInterviewer(interviewerId: string) {
+		const rows = await prisma.interview.findMany({
+			where: { interviewerId },
+			orderBy: { scheduledAt: "asc" },
+		});
+		return rows.map(toInterview);
 	},
 
 	async findForCandidate(candidateId: string) {
@@ -78,6 +105,30 @@ export const interviewRepository = {
 			where: { candidateId },
 			orderBy: { scheduledAt: "asc" },
 		});
-		return rows.map(toRecord);
+		return rows.map(toInterview);
+	},
+
+	async markCompleted(id: string) {
+		const row = await prisma.interview.update({
+			where: { id },
+			data: { status: "completed" },
+		});
+		return toInterview(row);
+	},
+
+	async createFeedback(data: {
+		interviewId: string;
+		interviewerId: string;
+		candidateId: string;
+		rating: number;
+		comment?: string;
+	}) {
+		const row = await prisma.feedback.create({ data });
+		return toFeedback(row);
+	},
+
+	async findFeedbackByInterviewId(interviewId: string) {
+		const row = await prisma.feedback.findUnique({ where: { interviewId } });
+		return row ? toFeedback(row) : null;
 	},
 };

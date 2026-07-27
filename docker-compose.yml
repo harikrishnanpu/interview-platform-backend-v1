@@ -50,11 +50,13 @@ services:
     build: ./interview-service
     ports:
       - "4001:4001"
+      - "40000-40100:40000-40100/udp"
     environment:
       PORT: 4001
       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/interview_platform
       JWT_SECRET: interview_platform_dev_secret
       COOKIE_NAME: token
+      MEDIASOUP_ANNOUNCED_IP: 127.0.0.1
     depends_on:
       postgres:
         condition: service_healthy
