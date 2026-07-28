@@ -50,16 +50,28 @@ services:
     build: ./interview-service
     ports:
       - "4001:4001"
-      - "40000-40100:40000-40100/udp"
     environment:
       PORT: 4001
       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/interview_platform
       JWT_SECRET: interview_platform_dev_secret
       COOKIE_NAME: token
-      MEDIASOUP_ANNOUNCED_IP: 127.0.0.1
     depends_on:
       postgres:
         condition: service_healthy
+
+  sfu-service:
+    build: ./sfu-service
+    ports:
+      - "4002:4002"
+      - "40000-40100:40000-40100/udp"
+    environment:
+      PORT: 4002
+      JWT_SECRET: interview_platform_dev_secret
+      COOKIE_NAME: token
+      INTERVIEW_SERVICE_URL: http://interview-service:4001
+      MEDIASOUP_ANNOUNCED_IP: 127.0.0.1
+    depends_on:
+      - interview-service
 
   api-gateway:
     build: ./api-gateway
@@ -69,9 +81,11 @@ services:
       PORT: 8080
       AUTH_SERVICE_URL: http://auth-service:4000
       INTERVIEW_SERVICE_URL: http://interview-service:4001
+      SFU_SERVICE_URL: http://sfu-service:4002
     depends_on:
       - auth-service
       - interview-service
+      - sfu-service
 
 volumes:
   mongo_data:

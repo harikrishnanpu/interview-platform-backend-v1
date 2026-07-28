@@ -8,6 +8,7 @@ const port = Number(process.env.PORT) || 8080;
 const authServiceUrl = process.env.AUTH_SERVICE_URL || "http://localhost:4000";
 const interviewServiceUrl =
 	process.env.INTERVIEW_SERVICE_URL || "http://localhost:4001";
+const sfuServiceUrl = process.env.SFU_SERVICE_URL || "http://localhost:4002";
 
 const app = express();
 
@@ -41,7 +42,7 @@ app.use(
 );
 
 const socketProxy = createProxyMiddleware({
-	target: interviewServiceUrl,
+	target: sfuServiceUrl,
 	changeOrigin: true,
 	ws: true,
 });

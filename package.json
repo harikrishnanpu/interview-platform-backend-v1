@@ -2,11 +2,14 @@
 	"scripts": {
 		"dev:auth": "npm run dev --prefix auth-service",
 		"dev:interview": "npm run dev --prefix interview-service",
+		"dev:sfu": "npm run dev --prefix sfu-service",
 		"dev:gateway": "npm run dev --prefix api-gateway",
 		"docker:up": "docker compose up --build",
 		"docker:down": "docker compose down",
+		"docker:dev": "docker compose -f docker-compose.dev.yml up -d",
+		"docker:dev:down": "docker compose -f docker-compose.dev.yml down",
 		"build": "biome check --write .",
-		"start:all": "npm run dev:auth & npm run dev:interview & npm run dev:gateway"
+		"start:all": "npm run dev:auth & npm run dev:interview & npm run dev:sfu & npm run dev:gateway"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.5.0",

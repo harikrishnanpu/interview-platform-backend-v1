@@ -1,7 +1,7 @@
 import type { Server as HttpServer } from "node:http";
-import jwt from "jsonwebtoken";
 import { Server } from "socket.io";
-import { interviewRepository } from "../repositories/interview.repository.js";
+import { readUserFromCookie } from "./auth.js";
+import { canJoinInterview } from "./interviewClient.js";
 import {
 	createWebRtcTransport,
 	getOrCreateRoom,
@@ -9,38 +9,14 @@ import {
 	type Peer,
 } from "./mediasoup.js";
 
-type SocketUser = {
-	id: string;
-	name: string;
-	email: string;
-	role: string;
-};
-
-function readUserFromCookie(cookieHeader?: string): SocketUser | null {
-	if (!cookieHeader) return null;
-	const name = process.env.COOKIE_NAME || "token";
-	const part = cookieHeader
-		.split(";")
-		.map((c) => c.trim())
-		.find((c) => c.startsWith(`${name}=`));
-	if (!part) return null;
-
-	const token = part.slice(name.length + 1);
-	try {
-		const secret = process.env.JWT_SECRET || "interview_platform_dev_secret";
-		return jwt.verify(token, secret) as SocketUser;
-	} catch {
-		return null;
-	}
-}
-
 export function attachSocket(httpServer: HttpServer) {
 	const io = new Server(httpServer, {
 		cors: { origin: true, credentials: true },
 	});
 
 	io.on("connection", (socket) => {
-		const user = readUserFromCookie(socket.handshake.headers.cookie);
+		const cookie = socket.handshake.headers.cookie;
+		const user = readUserFromCookie(cookie);
 		if (!user) {
 			socket.emit("error-message", "unauthorized");
 			socket.disconnect(true);
@@ -51,17 +27,7 @@ export function attachSocket(httpServer: HttpServer) {
 
 		socket.on("join-room", async ({ interviewId }, callback) => {
 			try {
-				const interview = await interviewRepository.findById(interviewId);
-				if (!interview) {
-					callback?.({ error: "interview not found" });
-					return;
-				}
-
-				const allowed =
-					interview.candidateId === user.id ||
-					interview.interviewerId === user.id ||
-					user.role === "admin";
-
+				const allowed = await canJoinInterview(interviewId, cookie);
 				if (!allowed) {
 					callback?.({ error: "forbidden" });
 					return;
@@ -145,13 +111,8 @@ export function attachSocket(httpServer: HttpServer) {
 					const room = currentRoomId ? getRoom(currentRoomId) : null;
 					const peer = room?.peers.get(socket.id);
 					const transport = peer?.transports.get(transportId);
-					if (!transport || !peer || !room) {
-						callback?.({ error: "produce failed" });
-						return;
-					}
-
 					const roomId = currentRoomId;
-					if (!roomId) {
+					if (!transport || !peer || !room || !roomId) {
 						callback?.({ error: "produce failed" });
 						return;
 					}

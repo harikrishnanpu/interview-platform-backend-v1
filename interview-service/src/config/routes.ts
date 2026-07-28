@@ -6,6 +6,7 @@ export const ROUTES = {
 		schedule: "/",
 		today: "/today",
 		mine: "/mine",
+		roomAccess: "/:id/room-access",
 		end: "/:id/end",
 		feedback: "/:id/feedback",
 	},

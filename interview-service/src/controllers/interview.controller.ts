@@ -7,6 +7,7 @@ import { handleGetFeedback } from "../queries/getFeedback.query.js";
 import { handleListAllInterviews } from "../queries/listAllInterviews.query.js";
 import { handleListMyInterviews } from "../queries/listMyInterviews.query.js";
 import { handleListTodayInterviews } from "../queries/listTodayInterviews.query.js";
+import { interviewRepository } from "../repositories/interview.repository.js";
 import { AppError } from "../utils/AppError.js";
 import { sendSuccess } from "../utils/response.js";
 
@@ -66,5 +67,21 @@ export const interviewController = {
 			role: req.user.role,
 		});
 		sendSuccess(res, MESSAGES.ok, data);
+	}),
+
+	roomAccess: asyncHandler(async (req: AuthRequest, res) => {
+		if (!req.user) throw new AppError(MESSAGES.unauthorized, 401);
+		const interview = await interviewRepository.findById(
+			req.params.id as string,
+		);
+		if (!interview) throw new AppError("interview not found", 404);
+
+		const allowed =
+			interview.candidateId === req.user.id ||
+			interview.interviewerId === req.user.id ||
+			req.user.role === "admin";
+
+		if (!allowed) throw new AppError(MESSAGES.forbidden, 403);
+		sendSuccess(res, MESSAGES.ok, { allowed: true });
 	}),
 };

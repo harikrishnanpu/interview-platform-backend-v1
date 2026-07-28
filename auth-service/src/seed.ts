@@ -1,5 +1,5 @@
 import bcrypt from "bcryptjs";
-import { userRepository } from "../repositories/user.repository.js";
+import { userRepository } from "./repositories/user.repository.js";
 
 /** Creates a default admin if one does not already exist. */
 export async function seedAdmin() {
