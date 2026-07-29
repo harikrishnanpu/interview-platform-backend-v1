@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: interview-service
+  namespace: interview-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: interview-service
+  template:
+    metadata:
+      labels:
+        app: interview-service
+    spec:
+      containers:
+        - name: interview-service
+          image: interview-service:local
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 4001
+            - containerPort: 50052
+          env:
+            - name: PORT
+              value: "4001"
+            - name: GRPC_PORT
+              value: "50052"
+            - name: COOKIE_NAME
+              value: token
+            - name: AUTH_GRPC_URL
+              value: auth-service:50051
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: app-secret
+                  key: JWT_SECRET
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: app-secret
+                  key: DATABASE_URL
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: interview-service
+  namespace: interview-platform
+spec:
+  selector:
+    app: interview-service
+  ports:
+    - name: http
+      port: 4001
+      targetPort: 4001
+    - name: grpc
+      port: 50052
+      targetPort: 50052

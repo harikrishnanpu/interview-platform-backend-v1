@@ -1,0 +1,18 @@
+{
+	"scripts": {
+		"dev:auth": "npm run dev --prefix auth-service",
+		"dev:interview": "npm run dev --prefix interview-service",
+		"dev:sfu": "npm run dev --prefix sfu-service",
+		"dev:gateway": "npm run dev --prefix api-gateway",
+		"lint": "biome check .",
+		"build": "biome check .",
+		"start:all": "npm run dev:auth & npm run dev:interview & npm run dev:sfu & npm run dev:gateway"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.5.0",
+		"lefthook": "^2.1.9"
+	},
+	"dependencies": {
+		"@tsconfig/recommended": "^1.0.13"
+	}
+}

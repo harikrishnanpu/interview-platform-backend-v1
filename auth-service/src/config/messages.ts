@@ -1,0 +1,18 @@
+export const MESSAGES = {
+	ok: "ok",
+	signupSuccess: "signup success",
+	loginSuccess: "login success",
+	logoutSuccess: "logout success",
+	emailAlreadyRegistered: "email already registered",
+	invalidCredentials: "invalid email or password",
+	wrongPortal: "this account does not belong to this login portal",
+	forgotPasswordSent: "a reset token was created",
+	resetPasswordSuccess: "password reset success",
+	invalidResetToken: "invalid reset token",
+	validationFailed: "validation failed",
+	somethingWentWrong: "something went wrong",
+	unauthorized: "unauthorized",
+	forbidden: "forbidden",
+	invalidToken: "invalid or expired token",
+	interviewerCreated: "interviewer created",
+} as const;

@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum InterviewStatus {
+  scheduled
+  completed
+  cancelled
+}
+
+model Interview {
+  id               String          @id @default(cuid())
+  title            String
+  scheduledAt      DateTime
+  timezone         String          @default("UTC")
+  candidateId      String
+  candidateName    String
+  candidateEmail   String
+  interviewerId    String
+  interviewerName  String
+  interviewerEmail String
+  createdByAdminId String
+  status           InterviewStatus @default(scheduled)
+  notes            String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  feedback         Feedback?
+
+  @@index([scheduledAt])
+  @@index([interviewerId, scheduledAt])
+  @@index([candidateId, scheduledAt])
+}
+
+model Feedback {
+  id            String    @id @default(cuid())
+  interviewId   String    @unique
+  interview     Interview @relation(fields: [interviewId], references: [id])
+  interviewerId String
+  candidateId   String
+  rating        Int
+  comment       String?
+  createdAt     DateTime  @default(now())
+}

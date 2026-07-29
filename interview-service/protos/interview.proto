@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package interview.room;
+
+service InterviewRoom {
+  rpc CanJoinRoom (CanJoinRoomRequest) returns (CanJoinRoomReply);
+}
+
+message CanJoinRoomRequest {
+  string interview_id = 1;
+  string user_id = 2;
+  string role = 3;
+}
+
+message CanJoinRoomReply {
+  bool allowed = 1;
+}
