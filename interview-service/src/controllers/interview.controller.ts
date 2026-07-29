@@ -4,10 +4,10 @@ import { handleScheduleInterview } from "../commands/scheduleInterview.command.j
 import { MESSAGES } from "../config/messages.js";
 import type { AuthRequest } from "../middlewares/auth.middleware.js";
 import { handleGetFeedback } from "../queries/getFeedback.query.js";
+import { handleGetInterview } from "../queries/getInterview.query.js";
 import { handleListAllInterviews } from "../queries/listAllInterviews.query.js";
 import { handleListMyInterviews } from "../queries/listMyInterviews.query.js";
 import { handleListTodayInterviews } from "../queries/listTodayInterviews.query.js";
-import { interviewRepository } from "../repositories/interview.repository.js";
 import { AppError } from "../utils/AppError.js";
 import { sendSuccess } from "../utils/response.js";
 
@@ -48,6 +48,16 @@ export const interviewController = {
 		sendSuccess(res, MESSAGES.ok, data);
 	}),
 
+	getOne: asyncHandler(async (req: AuthRequest, res) => {
+		if (!req.user) throw new AppError(MESSAGES.unauthorized, 401);
+		const data = await handleGetInterview({
+			interviewId: req.params.id as string,
+			userId: req.user.id,
+			role: req.user.role,
+		});
+		sendSuccess(res, MESSAGES.ok, data);
+	}),
+
 	end: asyncHandler(async (req: AuthRequest, res) => {
 		if (!req.user) throw new AppError(MESSAGES.unauthorized, 401);
 		const data = await handleEndInterview({
@@ -67,21 +77,5 @@ export const interviewController = {
 			role: req.user.role,
 		});
 		sendSuccess(res, MESSAGES.ok, data);
-	}),
-
-	roomAccess: asyncHandler(async (req: AuthRequest, res) => {
-		if (!req.user) throw new AppError(MESSAGES.unauthorized, 401);
-		const interview = await interviewRepository.findById(
-			req.params.id as string,
-		);
-		if (!interview) throw new AppError("interview not found", 404);
-
-		const allowed =
-			interview.candidateId === req.user.id ||
-			interview.interviewerId === req.user.id ||
-			req.user.role === "admin";
-
-		if (!allowed) throw new AppError(MESSAGES.forbidden, 403);
-		sendSuccess(res, MESSAGES.ok, { allowed: true });
 	}),
 };

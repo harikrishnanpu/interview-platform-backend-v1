@@ -1,4 +1,3 @@
-# Dev infrastructure only — run app services with npm run start:all
 services:
   mongo:
     image: mongo:8

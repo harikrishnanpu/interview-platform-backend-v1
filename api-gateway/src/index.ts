@@ -24,20 +24,18 @@ app.get("/health", (_req, res) => {
 });
 
 app.use(
-	"/auth",
 	createProxyMiddleware({
 		target: authServiceUrl,
 		changeOrigin: true,
-		pathRewrite: (path) => `/auth${path}`,
+		pathFilter: "/v1/auth",
 	}),
 );
 
 app.use(
-	"/interviews",
 	createProxyMiddleware({
 		target: interviewServiceUrl,
 		changeOrigin: true,
-		pathRewrite: (path) => `/interviews${path}`,
+		pathFilter: "/v1/interviews",
 	}),
 );
 
@@ -45,9 +43,10 @@ const socketProxy = createProxyMiddleware({
 	target: sfuServiceUrl,
 	changeOrigin: true,
 	ws: true,
+	pathFilter: "/v1/socket.io",
 });
 
-app.use("/socket.io", socketProxy);
+app.use(socketProxy);
 
 app.use((_req, res) => {
 	res.status(404).json({
@@ -57,7 +56,14 @@ app.use((_req, res) => {
 });
 
 const server = http.createServer(app);
-server.on("upgrade", socketProxy.upgrade);
+
+server.on("upgrade", (req, socket, head) => {
+	if (req.url?.startsWith("/v1/socket.io")) {
+		socketProxy.upgrade(req, socket, head);
+	} else {
+		socket.destroy();
+	}
+});
 
 server.listen(port, () => {
 	console.log(`gateway running on http://localhost:${port}`);

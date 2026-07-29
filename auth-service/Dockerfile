@@ -8,5 +8,6 @@ RUN npm install
 COPY . .
 
 EXPOSE 4000
+EXPOSE 50051
 
 CMD ["npx", "tsx", "src/index.ts"]

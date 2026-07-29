@@ -12,5 +12,6 @@ RUN npx prisma generate
 COPY . .
 
 EXPOSE 4001
+EXPOSE 50052
 
 CMD ["sh", "-c", "npx prisma db push && npx tsx src/index.ts"]

@@ -1,12 +1,12 @@
 export const ROUTES = {
 	health: "/health",
 	interviews: {
-		root: "/interviews",
+		root: "/v1/interviews",
 		list: "/",
 		schedule: "/",
 		today: "/today",
 		mine: "/mine",
-		roomAccess: "/:id/room-access",
+		byId: "/:id",
 		end: "/:id/end",
 		feedback: "/:id/feedback",
 	},

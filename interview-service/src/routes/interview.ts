@@ -39,13 +39,6 @@ router.get(
 	interviewController.listAll,
 );
 
-router.get(
-	ROUTES.interviews.roomAccess,
-	authMiddleware,
-	requireRole("user", "admin", "interviewer"),
-	interviewController.roomAccess,
-);
-
 router.post(
 	ROUTES.interviews.end,
 	authMiddleware,
@@ -59,6 +52,13 @@ router.get(
 	authMiddleware,
 	requireRole("user", "admin", "interviewer"),
 	interviewController.feedback,
+);
+
+router.get(
+	ROUTES.interviews.byId,
+	authMiddleware,
+	requireRole("user", "admin", "interviewer"),
+	interviewController.getOne,
 );
 
 export default router;

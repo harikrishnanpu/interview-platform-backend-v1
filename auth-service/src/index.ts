@@ -5,6 +5,7 @@ import express from "express";
 import { MESSAGES } from "./config/messages.js";
 import { ROUTES } from "./config/routes.js";
 import { connectDb } from "./db.js";
+import { startAuthGrpc } from "./grpc/server.js";
 import { errorHandler } from "./middlewares/error.middleware.js";
 import authRoutes from "./routes/auth.js";
 import { seedAdmin } from "./seed.js";
@@ -12,6 +13,7 @@ import { sendSuccess } from "./utils/response.js";
 
 const app = express();
 const port = Number(process.env.PORT) || 4000;
+const grpcPort = Number(process.env.GRPC_PORT) || 50051;
 
 app.use(
 	cors({
@@ -34,6 +36,7 @@ async function start() {
 		process.env.MONGO_URI || "mongodb://localhost:27017/interview_auth",
 	);
 	await seedAdmin();
+	await startAuthGrpc(grpcPort);
 	app.listen(port, () => {
 		console.log(`auth-service running on http://localhost:${port}`);
 	});

@@ -11,6 +11,7 @@ import {
 
 export function attachSocket(httpServer: HttpServer) {
 	const io = new Server(httpServer, {
+		path: "/v1/socket.io",
 		cors: { origin: true, credentials: true },
 	});
 
@@ -27,7 +28,7 @@ export function attachSocket(httpServer: HttpServer) {
 
 		socket.on("join-room", async ({ interviewId }, callback) => {
 			try {
-				const allowed = await canJoinInterview(interviewId, cookie);
+				const allowed = await canJoinInterview(interviewId, user.id, user.role);
 				if (!allowed) {
 					callback?.({ error: "forbidden" });
 					return;

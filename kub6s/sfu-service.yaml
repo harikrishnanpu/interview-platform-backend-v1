@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sfu-service
+  namespace: interview-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sfu-service
+  template:
+    metadata:
+      labels:
+        app: sfu-service
+    spec:
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      containers:
+        - name: sfu-service
+          image: sfu-service:local
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 4002
+          env:
+            - name: PORT
+              value: "4002"
+            - name: COOKIE_NAME
+              value: token
+            - name: INTERVIEW_GRPC_URL
+              value: interview-service:50052
+            - name: MEDIASOUP_ANNOUNCED_IP
+              value: "127.0.0.1"
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: app-secret
+                  key: JWT_SECRET
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sfu-service
+  namespace: interview-platform
+spec:
+  selector:
+    app: sfu-service
+  ports:
+    - port: 4002
+      targetPort: 4002

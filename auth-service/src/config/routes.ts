@@ -1,7 +1,7 @@
 export const ROUTES = {
 	health: "/health",
 	auth: {
-		root: "/auth",
+		root: "/v1/auth",
 		signup: "/signup",
 		login: "/login",
 		forgotPassword: "/forgot-password",

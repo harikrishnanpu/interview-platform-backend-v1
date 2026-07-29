@@ -31,8 +31,10 @@ services:
     build: ./auth-service
     ports:
       - "4000:4000"
+      - "50051:50051"
     environment:
       PORT: 4000
+      GRPC_PORT: 50051
       MONGO_URI: mongodb://mongo:27017/interview_auth
       JWT_SECRET: interview_platform_dev_secret
       JWT_EXPIRES_IN: 7d
@@ -50,14 +52,19 @@ services:
     build: ./interview-service
     ports:
       - "4001:4001"
+      - "50052:50052"
     environment:
       PORT: 4001
+      GRPC_PORT: 50052
+      AUTH_GRPC_URL: auth-service:50051
       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/interview_platform
       JWT_SECRET: interview_platform_dev_secret
       COOKIE_NAME: token
     depends_on:
       postgres:
         condition: service_healthy
+      auth-service:
+        condition: service_started
 
   sfu-service:
     build: ./sfu-service
@@ -68,7 +75,7 @@ services:
       PORT: 4002
       JWT_SECRET: interview_platform_dev_secret
       COOKIE_NAME: token
-      INTERVIEW_SERVICE_URL: http://interview-service:4001
+      INTERVIEW_GRPC_URL: interview-service:50052
       MEDIASOUP_ANNOUNCED_IP: 127.0.0.1
     depends_on:
       - interview-service
